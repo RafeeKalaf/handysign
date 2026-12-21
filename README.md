@@ -8,9 +8,7 @@ Draw a handwritten signature on your phone and save it directly to your computer
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey.svg)
 
-<!-- Tip: Add a side-by-side desktop + phone screenshot or demo GIF here, e.g.:
-![HandySign demo](docs/demo.gif)
--->
+![HandySign Desktop and Mobile Preview](docs/preview.png)
 
 ## How It Works
 

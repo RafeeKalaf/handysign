@@ -86,7 +86,7 @@ def test_copy_linux_gtk3_fallback(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
 
     assert ok is True
     assert "Copied" in msg
-    assert mock_run.call_args.args[0][0] == "/usr/bin/python3"
+    assert Path(mock_run.call_args.args[0][0]).as_posix() == "/usr/bin/python3"
 
 
 def test_copy_macos_osascript(tmp_path: Path) -> None:
