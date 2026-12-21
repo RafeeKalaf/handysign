@@ -1,0 +1,60 @@
+name: Build Windows Executable
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]" pyinstaller
+
+      - name: Run tests
+        run: pytest -v
+
+      - name: Build HandySign.exe
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed `
+            --name HandySign `
+            --icon handysign/assets/icon.ico `
+            --add-data "handysign/assets;handysign/assets" `
+            --collect-all segno `
+            handysign/__main__.py
+
+      - name: Generate SHA256 checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash dist\HandySign.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  HandySign.exe" | Set-Content -Encoding ascii dist\HandySign.exe.sha256
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HandySign-windows
+          path: |
+            dist/HandySign.exe
+            dist/HandySign.exe.sha256
+
+      - name: Attach to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/HandySign.exe
+            dist/HandySign.exe.sha256
